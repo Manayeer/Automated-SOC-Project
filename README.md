@@ -4,6 +4,6 @@ Cloud-based Automated Security Operations Center (SOC) graduation project focuse
 
 ## Repository Structure
 - `docs/` — Architecture diagrams, implementation plan, and execution screenshots.
-- `wazuh-config/` — Detection rules and alert integration settings.
+- `elastic-config/` — Detection rules and alert integration settings.
 - `shuffle-workflows/` — Automated SOAR response workflows.
 - `attack-simulation/` — Lightweight scripts for generating test security events.
