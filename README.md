@@ -5,5 +5,6 @@ Cloud-based Automated Security Operations Center (SOC) graduation project focuse
 ## Repository Structure
 - `docs/` — Architecture diagrams, implementation plan, and execution screenshots.
 - `elastic-config/` — Detection rules and alert integration settings.
+- `research/` — Research paper and project documentation.
 - `shuffle-workflows/` — Automated SOAR response workflows.
 - `attack-simulation/` — Lightweight scripts for generating test security events.
