@@ -1,6 +1,6 @@
 # ملف الأكواد والتكوينات البرمجية (Code Documentation)
 **عنوان المشروع:** تصميم وتنفيذ مركز عمليات أمنية مؤتمت في البيئة السحابية (Automated Cloud SOC)
-**إعداد الطالبات:** منيرة فهد المطيري، نوف
+**إعداد الطالبات:** منيرة فهد المطيري، نوف عبدالعزيز الدويش ..
 
 ---
 
@@ -32,3 +32,44 @@
 "host": "SOC-Lab-Security",
 "status": "test"
 }
+## 3. إعدادات مسار العمل وعقدة البريد (Shuffle Cloud SOAR)
+تُوضح البيانات التالية إعدادات مسار العمل المؤتمت وعقدة الإرسال البريدي (SMTP) داخل منصة Shuffle:
+
+* **Workflow Name:** `SOC-Alert-Response`
+* **Trigger:** `Webhook`
+* **Action Node:** `Email 1` (`Send email smtp`)
+* **SMTP Host:** `smtp.gmail.com`
+* **SMTP Port:** `587`
+* **Username / Recipient:** `mnoor.fhd.m@gmail.com`
+* **Subject:** `SOC Security Alert`
+
+
+### قالب نص الرسالة (Email Body Template):
+```text
+Alert: $exec.alert_name
+
+Severity: $exec.severity
+
+Source IP: $exec.source_ip
+
+Host: $exec.host
+
+Status: $exec.status
+
+```
+
+## 4. جدول المتغيرات الديناميكية (Shuffle Execution Variables)
+يوضح الجدول التالي آلية ربط الحقول المستلمة من Elastic Security وعرضها تلقائياً داخل رسالة البريد الإلكتروني:
+
+| المتغير في Shuffle | الحقل المقابل في Elastic | الوصف الوظيفي |
+| :--- | :--- | :--- |
+| `$exec.alert_name` | `alert_name` | عرض اسم التهديد الأمني المرصود (`SSH Brute Force Attempt`). |
+| `$exec.severity` | `severity` | توضيح مستوى خطورة التنبيه (`high`). |
+| `$exec.source_ip` | `source_ip` | تحديد عنوان IP لمصدر الهجوم (`192.168.1.50`). |
+| `$exec.host` | `host` | تحديد اسم الجهاز أو الخادم المستهدف (`SOC-Lab-Security`). |
+| `$exec.status` | `status` | بيان حالة التنبيه وقت الإرسال (`test`). |
+
+---
+
+## الخاتمة
+تُظهر هذه التكوينات تكامل منصات الرصد السحابية وأدوات الأتمتة في تقليص زمن الاستجابة للحوادث الأمنية (MTTR) دون الحاجة لتدخل بشري مباشر في مراحل الفرز والإبلاغ الأولي.
