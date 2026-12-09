@@ -1,6 +1,45 @@
 # Automated SOC Project (Cloud-Based)
 
 Cloud-based Automated Security Operations Center (SOC) graduation project focused on lightweight detection, alert forwarding, and automated incident response workflows using **Elasticsearch** and **Shuffle SOAR**.
+## System Architecture
+
+```mermaid
+flowchart LR
+    subgraph Lab["1. Attack Simulation & Target Environment"]
+        Attacker(["🚨 Attack Simulation<br/>(SSH Brute Force)"])
+        Target["🖥️ Target Host<br/>(SOC-Lab-Security)<br/>+ Elastic Agent"]
+        Attacker -->|"1. Malicious Traffic"| Target
+    end
+
+    subgraph SIEM["2. Detection & Analysis (Elastic Stack)"]
+        Elastic[("🗄️ Elasticsearch & Kibana<br/>Detection Rule: SSH Brute Force")]
+        WebhookOut["🔗 Webhook Connector<br/>(Shuffle-SOC-Webhook)"]
+        Elastic --> WebhookOut
+    end
+
+    subgraph SOAR["3. Cloud SOAR Automation (Shuffle)"]
+        Trigger(["⚡ Webhook Trigger"])
+        Workflow["⚙️ Workflow:<br/>SOC-Alert-Response"]
+        EmailNode["📧 Action Node:<br/>Send Email (SMTP)"]
+        Trigger --> Workflow --> EmailNode
+    end
+
+    subgraph Response["4. Incident Notification"]
+        SMTP["☁️ Gmail SMTP Server<br/>(https://gmail.com)"]
+        Analyst(["👩‍💻 SOC Analyst<br/>Receives Formatted Alert"])
+        SMTP --> Analyst
+    end
+
+    Target -->|"2. Log Ingestion"| Elastic
+    WebhookOut -->|"3. JSON Payload<br/>(HTTPS POST)"| Trigger
+    EmailNode -->|"4. Automated Alert"| SMTP
+
+    style Lab fill:#f8f9fa,stroke:#adb5bd,stroke-width:2px
+    style SIEM fill:#e7f5ff,stroke:#339af0,stroke-width:2px
+    style SOAR fill:#f3f0ff,stroke:#7950f2,stroke-width:2px
+    style Response fill:#ebfbee,stroke:#40c057,stroke-width:2px
+```
+
 
 ## Tech Stack
 * **SIEM & Log Management:** Elasticsearch & Kibana (Elastic Stack)
