@@ -1,4 +1,4 @@
-#Attack Simulation Scripts.
+
 # Attack Simulation & Alert Testing
 
 This directory documents the lightweight simulation and testing methodology used to validate detection rules in **Elastic Security** and trigger automated responses in **Shuffle SOAR**.
