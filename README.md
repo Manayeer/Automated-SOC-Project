@@ -2,7 +2,9 @@
 
 A cloud-based Security Operations Center (SOC) graduation project demonstrating automated threat detection, webhook alert forwarding, and incident notification using **Elastic Cloud (SIEM)** and **Shuffle Cloud (SOAR)**.
 
-**Prepared by:** Munirah Fahad Al-Mutairi & Nouf Abdulaziz Al-Duwaish
+**Prepared by:** Munirah Fahad Al-Mutairi & Nouf Abdulaziz Al-Duwaish  
+**Supervised by:** Ms. Noura Al-Mutairi *(Cybersecurity Department — 2026)*
+
 
 ---
 
