@@ -39,7 +39,8 @@ def simulate_suspicious_command():
     print("[*] Sending suspicious command execution event to Elasticsearch...")
     try:
         response = requests.post(ELASTIC_URL, json=event_payload, headers=headers, timeout=10)
-        if response.status_code in:
+        if response.status_code == 201 or response.status_code == 200:
+
             print("[+] Suspicious PowerShell event indexed successfully! Rule 'Suspicious Command Execution Detection' will trigger.")
         else:
             print(f"[!] Failed to index event: {response.status_code} - {response.text}")
