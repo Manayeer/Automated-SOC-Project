@@ -42,7 +42,8 @@ def simulate_ssh_brute_force(attempts=6):
 
         try:
             response = requests.post(ELASTIC_URL, json=event_payload, headers=headers, timeout=10)
-            if response.status_code in:
+            if response.status_code == 201 or response.status_code == 200:
+
                 print(f"[+] Attempt {i}/{attempts}: Failed SSH login event indexed successfully.")
             else:
                 print(f"[!] Error indexing event: {response.status_code} - {response.text}")
