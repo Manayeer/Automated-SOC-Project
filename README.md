@@ -27,9 +27,9 @@ This project demonstrates the design and implementation of an **Automated Cloud 
 | [`attack-simulation/`](attack-simulation/) | Executable Python simulation scripts (`ssh_brute_force_sim.py`, `suspicious_command_sim.py`) and testing documentation. |
 | [`docs/`](docs/) | Chronological screenshots proving end-to-end execution (`docs/README.md`) and detailed technical configuration guide (`docs/Code-Documentation.md`). |
 | [`elastic-config/`](elastic-config/) | Exported Elastic SIEM custom KQL detection rules (`SSH Brute Force Detection`, `Suspicious Command Execution Detection`) and dynamic Webhook connector configuration. |
-| [`research/`](research/) | Academic graduation research paper documenting the methodology, architecture, implementation, and evaluation results. |
+| [`presentation/`](presentation/) | Final graduation project presentation slides (`Cloud_Based_Automated_SOC_Presentation.pdf`). |
+| [`research/`](research/) | Academic graduation research paper (`Cloud_Based_Automated_SOC_Research_Final.pdf`) documenting the methodology, architecture, implementation, and evaluation results. |
 | [`shuffle-workflows/`](shuffle-workflows/) | Exported & sanitized Shuffle SOAR workflow (`SOC-Alert- Response.json`) configured with dynamic execution variables (`$exec.*`). |
-
 
 ---
 
