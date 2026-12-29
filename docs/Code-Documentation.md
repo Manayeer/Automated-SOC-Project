@@ -22,7 +22,7 @@
 
 ## 2. قواعد الاكتشاف المخصصة وحزم البيانات الديناميكية (Elastic Detection Rules & Dynamic Payload)
 
-تم استبدال الاستعلام العام (`*`) بشروط اكتشاف دقيقة باستخدام لغة **KQL** لتقليل التنبيهات الكاذبة (False Positives)، مع تفعيل الاستخراج التلقائي لبيانات الحدث عبر متغيرات Mustache الديناميكية بدلاً من القيم الثابتة:
+تم استبدال الاستعلام العام (`*`) بشروط اكتشاف دقيقة باستخدام لغة **KQL** مع تفعيل الاستخراج التلقائي لبيانات الحدث عبر متغيرات Mustache الديناميكية بدلاً من القيم الثابتة:
 
 ### أ. القاعدة الأولى: اكتشاف هجمات تخمين كلمات المرور (`SSH Brute Force Detection`)
 * **استعلام البحث المخصص (Custom KQL Query):**
@@ -41,17 +41,21 @@
 ### ج. كود حزمة البيانات الديناميكية المرسلة (Dynamic Webhook Action Payload)
 يُضاف هذا الكود بصيغة JSON داخل قسم الإجراءات (**Actions**) لاستخراج بيانات كل تنبيه تلقائياً من السجل الأمني الفعلي:
 
-```json
+```
 {
   "alert_name": "{{rule.name}}",
-  "severity": "{{rule.severity}}",
-  "source_ip": "{{context.alert.source.ip}}",
-  "host": "{{context.alert.host.name}}",
-  "user": "{{context.alert.user.name}}",
-  "status": "{{context.alert.event.outcome}}",
+  "severity": "{{context.rule.severity}}",
+  {{#context.alerts}}
+  "source_ip": "{{source.ip}}",
+  "host": "{{host.name}}",
+  "user": "{{user.name}}",
+  "status": "{{event.outcome}}",
+  {{/context.alerts}}
   "timestamp": "{{date}}"
 }
 ```
+
+**Action frequency:** `Summary of alerts` — `Per rule run`
 
 ---
 
@@ -91,17 +95,17 @@ Time: \$exec.timestamp
 | المتغير في Shuffle | الحقل المستخرج من Elastic | الوصف الوظيفي |
 | :--- | :--- | :--- |
 | `$exec.alert_name` | `alert_name` (`{{rule.name}}`) | عرض اسم قاعدة الاكتشاف التي أطلقت التنبيه تلقائياً. |
-| `$exec.severity` | `severity` (`{{rule.severity}}`) | توضيح مستوى خطورة التنبيه (`high`). |
-| `$exec.source_ip` | `source_ip` (`{{context.alert.source.ip}}`) | استخراج عنوان IP الفعلي لمصدر الهجوم من الحدث الأمني (مثل `185.220.101.45`). |
-| `$exec.host` | `host` (`{{context.alert.host.name}}`) | استخراج اسم الخادم أو الجهاز المستهدف تلقائياً (`SOC-Lab-Security`). |
-| `$exec.user` | `user` (`{{context.alert.user.name}}`) | تحديد اسم حساب المستخدم المستهدف في محاولة الاختراق (`root`). |
-| `$exec.status` | `status` (`{{context.alert.event.outcome}}`) | بيان نتيجة أو حالة الحدث الأمني المرصود (`failure`). |
+| `$exec.severity` | `severity` (`{{context.rule.severity}}`) | توضيح مستوى خطورة التنبيه (`high`). |
+| `$exec.source_ip` | `source_ip` (`{{source.ip}}` داخل `{{#context.alerts}}`) | استخراج عنوان IP الفعلي لمصدر الهجوم من الحدث الأمني (مثل `185.220.101.45`). |
+| `$exec.host` | `host` (`{{host.name}}` داخل `{{#context.alerts}}`) | استخراج اسم الخادم أو الجهاز المستهدف تلقائياً (`SOC-Lab-Security`). |
+| `$exec.user` | `user` (`{{user.name}}` داخل `{{#context.alerts}}`) | تحديد اسم حساب المستخدم المستهدف في محاولة الاختراق (`root`). |
+| `$exec.status` | `status` (`{{event.outcome}}` داخل `{{#context.alerts}}`) | بيان نتيجة أو حالة الحدث الأمني المرصود (`failure`). |
 | `$exec.timestamp` | `timestamp` (`{{date}}`) | توثيق الطابع الزمني الدقيق لانطلاق التنبيه. |
 
 ---
 
 ## 5. أكواد محاكاة الهجمات البرمجية (Attack Simulation Scripts)
-تم تطوير سكربتات برمجية بلغة **Python** داخل مجلد `attack-simulation/` لإرسال أحداث أمنية واقعية إلى فهرس `logs-test-soc` في Elasticsearch واختبار استجابة النظام بالكامل:
+تم تطوير سكربتات برمجية بلغة **Python** داخل مجلد `attack-simulation/` لإرسال أحداث أمنية واقعية إلى فهرس `logs-test-soc` في Elasticsearch لاختبار النظام. **ملاحظة:** الاختبار الموثق في البحث (29 ديسمبر 2026) نُفذ بإدخال الأحداث من Kibana Console:
 
 * **`ssh_brute_force_sim.py`:** يحاكي سلسلة محاولات تسجيل دخول فاشلة متتالية عبر بروتوكول SSH من عنوان خارجي (`185.220.101.45`) لاختبار قاعدة `SSH Brute Force Detection`.
 * **`suspicious_command_sim.py`:** يحاكي تشغيل أوامر مشبوهة عبر `powershell.exe` لاختبار قاعدة `Suspicious Command Execution Detection`.
@@ -109,4 +113,4 @@ Time: \$exec.timestamp
 ---
 
 ## الخاتمة
-تُظهر هذه التكوينات والأكواد البرمجية التكامل الفعلي بين منصات الرصد السحابية وأدوات الأتمتة في اكتشاف التهديدات بدقة عالية، واستخراج بيانات الحوادث ديناميكياً، وتقليص زمن الاستجابة للحوادث الأمنية (MTTR) دون الحاجة لتدخل بشري مباشر في مراحل الفرز والإبلاغ الأولي.
+تُظهر هذه التكوينات والأكواد البرمجية التكامل الفعلي بين منصات الرصد السحابية وأدوات الأتمتة في اكتشاف الأحداث المشبوهة، واستخراج بيانات الحوادث ديناميكياً، وإبلاغ المحلل تلقائياً.
