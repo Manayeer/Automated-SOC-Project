@@ -72,19 +72,19 @@
 
 ### قالب نص الرسالة (Email Body Template):
 ```text
-Alert: \$exec.alert_name
+Alert: $exec.alert_name
 
-Severity: \$exec.severity
+Severity: $exec.severity
 
-Source IP: \$exec.source_ip
+Source IP: $exec.source_ip
 
-Host: \$exec.host
+Host: $exec.host
 
-User: \$exec.user
+User: $exec.user
 
-Status: \$exec.status
+Status: $exec.status
 
-Time: \$exec.timestamp
+Time: $exec.timestamp
 ```
 
 ---
