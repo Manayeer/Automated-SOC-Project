@@ -1,65 +1,37 @@
 # End-to-End Implementation & Verification Evidence
 
-This directory provides visual documentation and chronological proof validating the custom detection rules in **Elastic Security**, dynamic alert extraction, automated playbook execution in **Shuffle SOAR**, and final **SMTP email notification**.
-
----
+Screenshots of the detection rules in **Elastic Security**, the alert payload, the **Shuffle SOAR** workflow and the email notification. Test results are from the SSH run on December 29, 2026 (Riyadh time).
 
 ## 1. System Architecture
 ![System Architecture](0-system-architecture.png.png)
-*High-level architecture illustrating telemetry ingestion, custom SIEM detection rules, dynamic webhook forwarding, and automated SOAR response.*
 
----
+## 2. Elastic Security Configuration
 
-## 2. Elastic Security Configuration (Custom Rules & Dynamic Payload)
+### Active Detection Rules
+![Detection Rules](1-elastic-detection-rules..png)
 
-### Step 2.1: Active Custom Detection Rules
-![Elastic Detection Rules](1-elastic-detection-rules..png)
-*Custom detection rules (`SSH Brute Force Detection` and `Suspicious Command Execution Detection`) enabled in Elastic SIEM with `Succeeded` execution status.*
+### KQL Query
+![KQL Query](1b-elastic-custom-kql-query..png)
 
-### Step 2.2: Specific KQL Detection Query
-![Elastic Custom KQL Query](1b-elastic-custom-kql-query..png)
-*Targeted KQL query (`event.category : "authentication" and event.outcome : "failure"`) replacing broad wildcard searches to minimize false positives.*
+### Webhook Payload
+Alert fields are read through `{{#context.alerts}}`.
 
-### Step 2.3: Dynamic Webhook Payload Mapping
-![Elastic Webhook Payload](2-elastic-webhook-payload..png)
-*Webhook connector configured with dynamic Elastic Mustache variables (`{{rule.name}}`, `{{context.alert.source.ip}}`, `{{context.alert.host.name}}`, `{{context.alert.user.name}}`) instead of hardcoded values.*
+![Webhook Payload](2-elastic-webhook-payload..png)
 
----
+## 3. Connector Execution Log
+The webhook action succeeded (Succeeded: 1, Failed: 0).
 
-## 3. Alert Detection & Connector Execution Logs
+![Connector Log](6-elastic-connector-logs..png)
 
-### Step 3.1: Alert Summary & Severity
-![Elastic Alerts Summary](3-elastic-alerts-summary.png)
-*High-severity security alert (`SSH Brute Force Detection`) generated in Elastic SIEM.*
+## 4. Shuffle SOAR
 
-### Step 3.2: Extracted Incident Context
-![Elastic Alert Details](4-elastic-alert-details..png)
-*Alert details showing automated extraction of incident entities (`host.name: SOC-Lab-Security`, `user.name: root`) and trigger timestamp (`Dec 13, 2026 @ 21:46:26.796`).*
+### Workflow Design
+![Workflow Design](7-shuffle-workflow-design..png)
 
-### Step 3.3: Source IP Extraction
-![Elastic Alert Source IP](5-elastic-alert-source-ip..png)
-*Extracted attacker IP (`source.ip: 185.220.101.45`) captured from the telemetry log.*
+### Execution Input and Email Action
+All alert fields were received and the email was sent (`"success": true`).
 
-### Step 3.4: Webhook Forwarding Confirmation
-![Elastic Connector Logs](6-elastic-connector-logs..png)
-*Elastic Connector execution log confirming successful HTTP POST delivery (`Succeeded` at `21:46:29.686`) to Shuffle SOAR.*
+![Execution](9-shuffle-execution-input..png)
 
----
-
-## 4. Shuffle SOAR Workflow & Email Delivery
-
-### Step 4.1: Automated Response Workflow Design
-![Shuffle Workflow Design](7-shuffle-workflow-design..png)
-*Active Shuffle SOAR workflow connecting the incoming Elastic Webhook trigger to the SMTP Email notification node.*
-
-### Step 4.2: Chronological Workflow Execution Runs
-![Shuffle Workflow Runs](8-shuffle-workflow-runs..png)
-*Shuffle execution history confirming receipt of the webhook at `21:46:29` with zero errors (`1 + 0 = 1`).*
-
-### Step 4.3: Dynamic JSON Input & SMTP Action Output
-![Shuffle Execution Input](9-shuffle-execution-input..png)
-*Execution details verifying receipt of dynamic JSON fields (`SSH Brute Force Detection`, `185.220.101.45`) and successful email dispatch (`"success": true`).*
-
-### Step 4.4: Final Incident Email Notification
-![Email Alert Notification](10-email-alert-notification..png)
-*Formatted incident alert email delivered to the SOC analyst inbox containing matching real-time incident details.*
+### Email Notification
+![Email](10-email-alert-notification..png)
