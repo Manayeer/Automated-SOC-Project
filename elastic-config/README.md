@@ -1,15 +1,16 @@
-
 # Elasticsearch Detection Rules & Integration
 
-This directory contains the configuration files, detection rules, and integration details for **Elastic (Elasticsearch & Kibana)** as the SIEM component in the Automated SOC Project.
+This directory contains the exported detection rules and webhook connector for **Elastic Security**, the SIEM component of the Automated SOC Project.
 
 ## Role in the Architecture
-* **Log Ingestion & Indexing:** Collects and indexes security events and simulated attack logs for monitoring.
-* **Detection Rules (Kibana SIEM):** Defines custom detection rules to identify suspicious activities and generate security alerts.
-* **SOAR Integration (Shuffle):** Connects Elasticsearch with Shuffle workflows to automate alert retrieval, enrichment, and incident response.
+* **Log Ingestion & Indexing:** Test security events are indexed into `logs-test-soc`.
+* **Detection Rules (Kibana SIEM):** `SSH Brute Force Detection` and `Suspicious Command Execution Detection`, running every minute.
+* **SOAR Integration (Shuffle):** The rules send alert details to a Shuffle workflow through a Webhook connector.
 
 ## Integration Overview
-1. **Elasticsearch / Kibana:** Generates alerts based on configured SIEM detection rules.
-2. **Shuffle Connector:** Uses the Elasticsearch app in Shuffle (with the server endpoint and authentication credentials) to query and fetch triggered alerts (`List Alerts` / `Search`).
-3. **Automated Response:** Passes alert details downstream in the Shuffle playbook for automated analysis and notification.
+1. **Elastic Security:** A rule matches an event and creates an alert.
+2. **Webhook Connector:** `Shuffle-SOC-Webhook` sends the alert fields as JSON (HTTP POST), reading them through `{{#context.alerts}}`.
+3. **Shuffle:** The workflow receives the data and emails it to the SOC analyst.
 
+## Import Note
+The webhook URL in the exported file is redacted. After importing, set the connector URL to your own Shuffle webhook.
