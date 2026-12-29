@@ -6,17 +6,17 @@
 ---
 
 ## Project Overview
-This project demonstrates the design and implementation of an **Automated Cloud Security Operations Center (SOC)** integrating **Elastic Security** for real-time threat detection and **Shuffle Cloud SOAR** for automated incident response and alerting. By replacing manual alert triage with custom KQL detection rules, dynamic event extraction, and automated playbooks, the system significantly reduces Mean Time to Respond (MTTR).
+This project demonstrates the design and implementation of an **Automated Cloud Security Operations Center (SOC)** integrating **Elastic Security** for real-time threat detection and **Shuffle Cloud SOAR** for automated incident response and alerting. By using custom KQL detection rules, dynamic event extraction and an automated playbook, the system sends the alert details to the SOC analyst without manual forwarding.
 
 ---
 
 ## System Architecture
 ![System Architecture](docs/0-system-architecture.png.png)
 
-1. **Telemetry & Attack Simulation:** Executable Python scripts index realistic security events (SSH Brute Force and Suspicious Command Execution) into Elasticsearch (`logs-test-soc`).
+1. **Telemetry & Attack Simulation:** Test security events (failed SSH login and PowerShell execution) are indexed into `logs-test-soc`. The verified runs used Kibana Console; Python simulation scripts are also provided.
 2. **Detection & Dynamic Forwarding (Elastic SIEM):** Custom KQL detection rules evaluate incoming events every 1 minute and extract dynamic context fields (`alert_name`, `severity`, `source_ip`, `host`, `user`, `status`, `timestamp`) via Mustache variables to `Shuffle-SOC-Webhook`.
 3. **Automated Orchestration (Shuffle SOAR):** The `SOC-Alert-Response` workflow receives the dynamic JSON payload via Webhook trigger and executes an automated email notification playbook.
-4. **Incident Notification:** Formatted security alerts are delivered in real time to the SOC analyst's inbox via SMTP.
+4. **Incident Notification:** Formatted security alerts are delivered to the SOC analyst's inbox via SMTP.
 
 ---
 
@@ -34,6 +34,7 @@ This project demonstrates the design and implementation of an **Automated Cloud 
 ---
 
 ## Key Improvements & Verification Highlights
-* **Targeted KQL Detection:** Replaced broad wildcard queries (`*`) with specific event-based KQL rules (`event.category : "authentication" and event.outcome : "failure"` and `process.name : (...)`) to eliminate false positives.
-* **Dynamic Context Extraction:** Eliminated hardcoded alert payloads in favor of dynamic Elastic variables (`{{rule.name}}`, `{{context.alert.source.ip}}`, `{{context.alert.host.name}}`, `{{context.alert.user.name}}`).
-* **End-to-End Chronological Proof:** Verified real-time alert generation in Elastic SIEM (`21:46:26`), webhook delivery (`21:46:29`), Shuffle workflow execution, and final email delivery with matching incident attributes.
+* **Targeted KQL Detection:** Replaced broad wildcard queries (`*`) with event-based KQL rules (`event.category : "authentication" and event.outcome : "failure"` and `process.name : (...)`).
+* **Dynamic Context Extraction:** Alert fields are read through `{{#context.alerts}}` (`{{source.ip}}`, `{{host.name}}`, `{{user.name}}`, `{{event.outcome}}`).
+* **End-to-End Verification (Dec 2026):** Both rules delivered an email with all fields populated. In the SSH test, the workflow completed about 6 seconds after the alert action, excluding the 1-minute rule interval.
+* **Current Limitations:** No automated containment; the SSH rule alerts on any single failed login (a threshold rule is future work).
